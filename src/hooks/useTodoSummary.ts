@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { getTodoSummary } from '../api/todos';
+import { allDone } from '../lib/todos';
 import type { Todo } from '../types';
 
 export function useTodoSummary(year: number, month: number) {
@@ -27,7 +28,7 @@ export function useTodoSummary(year: number, month: number) {
         delete next[date];
         return next;
       }
-      return { ...prev, [date]: todos.every((t) => t.completed || t.cancelled) };
+      return { ...prev, [date]: allDone(todos) };
     });
   }, []);
 

@@ -5,10 +5,10 @@ export function getTodos(date: string): Promise<Todo[]> {
   return apiFetch(`/todos?date=${date}`);
 }
 
-export function createTodo(entryDate: string, content: string): Promise<Todo> {
+export function createTodo(entryDate: string, content: string, parentId?: string): Promise<Todo> {
   return apiFetch('/todos', {
     method: 'POST',
-    body: JSON.stringify({ entryDate, content }),
+    body: JSON.stringify({ entryDate, content, parentId }),
   });
 }
 

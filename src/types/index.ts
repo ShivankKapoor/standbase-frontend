@@ -30,6 +30,8 @@ export interface Todo {
   completed: boolean;
   cancelled: boolean;
   position: number;
+  /** Null for top-level todos; children are only one level deep. */
+  parentId: string | null;
 }
 
 export interface TodoSummary {
