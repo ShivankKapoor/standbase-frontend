@@ -6,6 +6,7 @@ import {
   deleteTodo as apiDelete,
   reorderTodos as apiReorder,
 } from '../api/todos';
+import { byPosition, mergeTodos, setCompleted, withChildren } from '../lib/todos';
 import type { Todo } from '../types';
 
 export function useTodos(date: string | null) {
@@ -36,18 +37,24 @@ export function useTodos(date: string | null) {
     return () => { cancelled = true; };
   }, [date]);
 
-  const addTodo = useCallback(async (content: string) => {
+  const addTodo = useCallback(async (content: string, parentId?: string) => {
     if (!date) return;
-    const todo = await apiCreate(date, content);
+    const todo = await apiCreate(date, content, parentId);
     setTodos((prev) => [...prev, todo]);
   }, [date]);
 
   const toggleTodo = useCallback(async (id: string, completed: boolean) => {
-    setTodos((prev) => prev.map((t) => t.id === id ? { ...t, completed } : t));
+    // Previous versions of everything the toggle touches, which may include children.
+    let snapshot: Todo[] = [];
+    setTodos((prev) => {
+      const next = setCompleted(prev, id, completed);
+      snapshot = prev.filter((t, i) => t !== next[i]);
+      return next;
+    });
     try {
       await apiUpdate(id, { completed });
     } catch {
-      setTodos((prev) => prev.map((t) => t.id === id ? { ...t, completed: !completed } : t));
+      setTodos((prev) => mergeTodos(prev, snapshot));
     }
   }, []);
 
@@ -60,30 +67,34 @@ export function useTodos(date: string | null) {
     }
   }, []);
 
-  const removeTodo = useCallback(async (id: string) => {
-    let snapshot: Todo | undefined;
+  // Takes a todo and its children out of the list, putting them back if the request fails.
+  const takeOut = useCallback(async (id: string, request: () => Promise<unknown>) => {
+    let removed: Todo[] = [];
     setTodos((prev) => {
-      snapshot = prev.find((t) => t.id === id);
-      return prev.filter((t) => t.id !== id);
+      removed = withChildren(prev, id);
+      return prev.filter((t) => !removed.includes(t));
     });
     try {
-      await apiDelete(id);
+      await request();
     } catch {
-      if (snapshot) {
-        const s = snapshot;
-        setTodos((prev) => [...prev, s].sort((a, b) => a.position - b.position));
-      }
+      setTodos((prev) => byPosition([...prev, ...removed]));
     }
   }, []);
 
-  const reorderTodo = useCallback(async (newOrder: Todo[]) => {
+  const removeTodo = useCallback((id: string) => takeOut(id, () => apiDelete(id)), [takeOut]);
+
+  // Takes just the reordered sibling group.
+  const reorderTodo = useCallback(async (group: Todo[]) => {
     let snapshot: Todo[] = [];
-    setTodos((prev) => { snapshot = prev; return newOrder; });
+    setTodos((prev) => {
+      snapshot = prev.filter((t) => group.some((g) => g.id === t.id));
+      return mergeTodos(prev, group.map((t, position) => ({ ...t, position })));
+    });
     try {
-      const updated = await apiReorder(newOrder.map((t) => t.id));
-      setTodos(updated);
+      const updated = await apiReorder(group.map((t) => t.id));
+      setTodos((prev) => mergeTodos(prev, updated));
     } catch {
-      setTodos(snapshot);
+      setTodos((prev) => mergeTodos(prev, snapshot));
     }
   }, []);
 
@@ -96,25 +107,15 @@ export function useTodos(date: string | null) {
     try {
       await apiUpdate(id, { content });
     } catch {
+      /* v8 ignore next -- @preserve: a todo with this id always left a snapshot */
       setTodos((prev) => prev.map((t) => t.id === id ? { ...t, content: snapshot ?? t.content } : t));
     }
   }, []);
 
   const moveTodo = useCallback(async (id: string, targetDate: string) => {
-    let snapshot: Todo | undefined;
-    setTodos((prev) => {
-      snapshot = prev.find((t) => t.id === id);
-      return prev.filter((t) => t.id !== id);
-    });
-    try {
-      await apiUpdate(id, { entryDate: targetDate });
-    } catch {
-      if (snapshot) {
-        const s = snapshot;
-        setTodos((prev) => [...prev, s].sort((a, b) => a.position - b.position));
-      }
-    }
-  }, []);
+    if (targetDate === date) return;
+    await takeOut(id, () => apiUpdate(id, { entryDate: targetDate }));
+  }, [date, takeOut]);
 
   return { todos, loading, fetched, addTodo, toggleTodo, cancelTodo, removeTodo, reorderTodo, editTodo, moveTodo };
 }

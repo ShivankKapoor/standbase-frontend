@@ -24,6 +24,7 @@ function getMonthLabels(weeks: HeatmapCell[][]): (string | null)[] {
   let lastMonth = -1;
   return weeks.map((week) => {
     const firstDay = week.find((cell) => cell !== null);
+    /* v8 ignore next -- @preserve: a week is never all padding */
     if (!firstDay) return null;
     const month = parseISO(firstDay.date).getMonth();
     if (month === lastMonth) return null;
@@ -38,6 +39,7 @@ function useCellSize(containerRef: React.RefObject<HTMLDivElement | null>, colum
 
   useEffect(() => {
     const el = containerRef.current;
+    /* v8 ignore next -- @preserve: the ref is set and there are always weeks */
     if (!el || columnCount === 0) return;
 
     const observer = new ResizeObserver(([entry]) => {
@@ -63,6 +65,7 @@ export function HeatmapCalendar({ entries }: HeatmapCalendarProps) {
   // Start scrolled to the most recent weeks when the grid overflows (phones).
   useLayoutEffect(() => {
     const el = containerRef.current;
+    /* v8 ignore next -- @preserve: the ref is set whenever this runs */
     if (el) el.scrollLeft = el.scrollWidth;
   }, [weeks.length, cellSize]);
 

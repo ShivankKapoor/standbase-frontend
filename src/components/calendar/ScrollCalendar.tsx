@@ -108,6 +108,7 @@ export function ScrollCalendar({ entryMap, todoSummary, selectedDate, onSelectDa
 
   const update = useCallback((settleMs: number) => {
     const scroller = scrollRef.current;
+    /* v8 ignore next -- @preserve: the ref is set whenever this runs */
     if (!scroller) return;
     const top = scroller.scrollTop + 8;
     let idx = 0;
@@ -127,6 +128,7 @@ export function ScrollCalendar({ entryMap, todoSummary, selectedDate, onSelectDa
 
   function scrollToCurrent(smooth: boolean) {
     const el = blockRefs.current[currentIdx];
+    /* v8 ignore next -- @preserve: the current month block always exists */
     scrollRef.current?.scrollTo({ top: el ? el.offsetTop : 0, behavior: smooth ? 'smooth' : 'auto' });
   }
 

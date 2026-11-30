@@ -1,6 +1,7 @@
 import { useCallback, useRef, useState } from 'react';
 import { getEntries } from '../api/entries';
 import { getTodoSummary } from '../api/todos';
+import { allDone } from '../lib/todos';
 import type { DayType, Todo, TodoSummary } from '../types';
 
 type EntryMap = Record<string, DayType | null>;
@@ -85,7 +86,7 @@ export function useCalendarData() {
         delete next[date];
         return next;
       }
-      return { ...prev, [date]: todos.every((t) => t.completed || t.cancelled) };
+      return { ...prev, [date]: allDone(todos) };
     });
   }, []);
 

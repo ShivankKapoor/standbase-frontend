@@ -1,5 +1,5 @@
 import { format, parseISO } from 'date-fns';
-import { Ban, CalendarDays, CalendarArrowDown, CalendarArrowUp, Pencil, Trash2, Undo2 } from 'lucide-react';
+import { Ban, CalendarDays, CalendarArrowDown, CalendarArrowUp, ListPlus, Pencil, Trash2, Undo2 } from 'lucide-react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '../ui/dialog';
 import type { Todo } from '../../types';
 
@@ -15,8 +15,10 @@ interface TodoActionSheetProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   moveTargets: TodoMoveTargets | null;
+  onAddSubtask?: () => void;
   onEdit: () => void;
-  onCancel: () => void;
+  /** Omitted for a subtask of a cancelled parent, which can't be restored on its own. */
+  onCancel?: () => void;
   onRemove: () => void;
   onMove?: (targetDate: string) => void;
   onRequestCustomMove?: () => void;
@@ -58,6 +60,7 @@ export function TodoActionSheet({
   open,
   onOpenChange,
   moveTargets,
+  onAddSubtask,
   onEdit,
   onCancel,
   onRemove,
@@ -79,12 +82,17 @@ export function TodoActionSheet({
           <DialogTitle className="line-clamp-2 text-sm font-medium text-muted-foreground">{todo.content}</DialogTitle>
         </DialogHeader>
         <div className="flex flex-col">
+          {onAddSubtask && (
+            <ActionRow icon={<ListPlus />} label="Add subtask" onClick={() => run(onAddSubtask)} />
+          )}
           <ActionRow icon={<Pencil />} label="Edit task" onClick={() => run(onEdit)} />
-          <ActionRow
-            icon={todo.cancelled ? <Undo2 /> : <Ban />}
-            label={todo.cancelled ? 'Restore task' : 'Cancel task'}
-            onClick={() => run(onCancel)}
-          />
+          {onCancel && (
+            <ActionRow
+              icon={todo.cancelled ? <Undo2 /> : <Ban />}
+              label={todo.cancelled ? 'Restore task' : 'Cancel task'}
+              onClick={() => run(onCancel)}
+            />
+          )}
           {onMove && moveTargets && (
             <>
               <ActionRow icon={<CalendarArrowUp />} label={`Move to ${shortDay(moveTargets.prevDate)}`} onClick={() => run(() => onMove(moveTargets.prevDate))} />

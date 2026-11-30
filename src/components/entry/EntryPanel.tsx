@@ -94,6 +94,7 @@ export function EntryPanel({ date, onClose, onSave, onDelete, onTodosChange, onM
   }, [date]);
 
   async function handleSave() {
+    /* v8 ignore next -- @preserve: Save and Ctrl+S are both blocked when nothing changed */
     if (!isDirty) return;
     setSaving(true);
     try {

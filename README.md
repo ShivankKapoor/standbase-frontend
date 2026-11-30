@@ -27,6 +27,8 @@ The frontend for [Standbase](https://standbase.shivankkapoor.com), a personal st
 - Present mode at `/entry/:date/present` — full-screen entry with adjustable text size
   (`+` / `-`), an OpenDyslexic font toggle, and `Esc` to exit; both preferences persist in
   `localStorage`
+- Subtasks, one level deep: ticking a parent ticks its subtasks, and moving or deleting a parent
+  takes them with it
 - Todos per day: add, edit, complete, cancel, delete, drag to reorder, and move to the previous
   day, next day, or a chosen date via the right-click menu (full-page editor at `/todos/:date`)
 - AI credits: enter the month-to-date total in a day's panel (or mark a weekday "Didn't work");
@@ -62,6 +64,8 @@ npm run dev      # Dev server at http://localhost:5173
 npm run build    # Type-check + production build → dist/
 npm run lint     # ESLint
 npm run preview  # Preview the production build
+npm test         # Vitest unit and component tests
+npm run coverage # Tests with coverage; fails below 100%
 ```
 
 ## Container (Docker)
