@@ -107,6 +107,7 @@ export function useTodos(date: string | null) {
     try {
       await apiUpdate(id, { content });
     } catch {
+      /* v8 ignore next -- @preserve: a todo with this id always left a snapshot */
       setTodos((prev) => prev.map((t) => t.id === id ? { ...t, content: snapshot ?? t.content } : t));
     }
   }, []);

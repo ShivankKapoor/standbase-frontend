@@ -65,6 +65,7 @@ npm run build    # Type-check + production build → dist/
 npm run lint     # ESLint
 npm run preview  # Preview the production build
 npm test         # Vitest unit and component tests
+npm run coverage # Tests with coverage; fails below 100%
 ```
 
 ## Container (Docker)

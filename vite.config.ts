@@ -13,6 +13,14 @@ export default defineConfig({
   },
   test: {
     environment: 'jsdom',
+    setupFiles: './src/test/setup.ts',
+    restoreMocks: true,
+    unstubGlobals: true,
+    coverage: {
+      include: ['src/**/*.{ts,tsx}'],
+      exclude: ['src/**/*.test.{ts,tsx}', 'src/test/**', 'src/types/**'],
+      thresholds: { 100: true },
+    },
   },
   server: {
     host: true,

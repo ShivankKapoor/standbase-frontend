@@ -455,7 +455,7 @@ export function TodoList({ todos, loading, date, onAdd, onToggle, onCancel, onRe
         </Button>
       </div>
 
-      <Dialog open={customMoveTodo !== null} onOpenChange={(open) => { if (!open) setCustomMoveTodo(null); }}>
+      <Dialog open={customMoveTodo !== null} onOpenChange={/* v8 ignore next -- @preserve: only ever reports closing */ (open) => { if (!open) setCustomMoveTodo(null); }}>
         <DialogContent showCloseButton={false} className="w-fit p-2 sm:p-4">
           <DialogHeader>
             <DialogTitle>Move to date</DialogTitle>

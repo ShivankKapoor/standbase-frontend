@@ -115,3 +115,53 @@ describe('useTodos with subtasks', () => {
     expect(ids(result).indexOf('a1')).toBeLessThan(ids(result).indexOf('a2'));
   });
 });
+
+describe('useTodos loading and editing', () => {
+  it('is empty and does nothing without a date', async () => {
+    const { result } = renderHook(() => useTodos(null));
+    await act(() => result.current.addTodo('x'));
+    expect(result.current.todos).toEqual([]);
+    expect(api.getTodos).not.toHaveBeenCalled();
+    expect(api.createTodo).not.toHaveBeenCalled();
+  });
+
+  it('shows an empty list if loading fails', async () => {
+    vi.mocked(api.getTodos).mockImplementation(fail);
+    const result = await setup();
+    expect(result.current.todos).toEqual([]);
+    expect(result.current.loading).toBe(false);
+  });
+
+  it.each([true, false])('ignores a reply for a date already left (ok=%s)', async (ok) => {
+    let settle: () => void = () => {};
+    vi.mocked(api.getTodos).mockReturnValueOnce(new Promise((resolve, reject) => {
+      settle = () => ok ? resolve([todo('stale')]) : reject(new Error('stale'));
+    }));
+    const hook = renderHook(({ date }) => useTodos(date), { initialProps: { date: '2026-05-25' } });
+    hook.rerender({ date: '2026-05-26' });
+    await waitFor(() => expect(hook.result.current.fetched).toBe(true));
+    await act(async () => settle());
+    expect(hook.result.current.todos).toHaveLength(initial.length);
+  });
+
+  const find = (result: Result, id: string) => result.current.todos.find((t) => t.id === id)!;
+
+  it.each([[true], [false]])('cancels and edits, undoing if the request fails (ok=%s)', async (ok) => {
+    vi.mocked(api.updateTodo).mockImplementation(ok ? () => Promise.resolve(todo('a')) : fail);
+    const result = await setup();
+
+    await act(() => result.current.cancelTodo('a', true));
+    await act(() => result.current.editTodo('b', 'renamed'));
+
+    expect(find(result, 'a').cancelled).toBe(ok);
+    expect(find(result, 'b').content).toBe(ok ? 'renamed' : 'b');
+  });
+
+  it('leaves the list alone when undoing an edit to an unknown todo', async () => {
+    vi.mocked(api.updateTodo).mockImplementation(fail);
+    const result = await setup();
+    await act(() => result.current.editTodo('missing', 'x'));
+    expect(ids(result)).toHaveLength(initial.length);
+  });
+});
+
