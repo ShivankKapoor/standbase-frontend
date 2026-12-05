@@ -160,7 +160,7 @@ export function EntryEditorPage() {
                 </Button>
               </div>
               <Textarea
-                className="min-h-64 flex-1 resize-none text-sm sm:min-h-96" style={{ fontFamily: "'IBM Plex Mono', monospace" }}
+                className="min-h-64 flex-1 resize-none text-base md:text-base sm:min-h-96" style={{ fontFamily: "'IBM Plex Mono', monospace" }}
                 placeholder="What did you work on?"
                 maxLength={2000}
                 value={content}

@@ -211,7 +211,7 @@ export function EntryPanel({ date, onClose, onSave, onDelete, onTodosChange, onM
                 </Button>
               </div>
               <Textarea
-                className="resize-none text-sm min-h-48" style={{ fontFamily: "'IBM Plex Mono', monospace" }}
+                className="resize-none text-base md:text-base min-h-48" style={{ fontFamily: "'IBM Plex Mono', monospace" }}
                 placeholder="What did you work on?"
                 maxLength={2000}
                 value={content}
