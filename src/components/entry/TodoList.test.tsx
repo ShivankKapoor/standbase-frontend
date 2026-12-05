@@ -1,4 +1,4 @@
-import { cleanup, render, screen, within } from '@testing-library/react';
+import { cleanup, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { TodoList } from './TodoList';
@@ -46,6 +46,7 @@ describe('TodoList subtasks', () => {
     const { user, onAdd } = renderList(release);
     await user.click(screen.getByRole('button', { name: 'Add subtask' }));
     const input = screen.getByRole('textbox', { name: 'New subtask' });
+    await waitFor(() => expect(document.activeElement).toBe(input));
 
     await user.type(input, 'Tag{Enter}Announce{Enter}');
     expect(onAdd.mock.calls).toEqual([['Tag', 'a'], ['Announce', 'a']]);
