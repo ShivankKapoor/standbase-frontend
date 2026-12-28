@@ -48,7 +48,7 @@ describe('EntryPanel', () => {
     expect(screen.getByText('Tuesday')).toBeTruthy();
     expect(notes().value).toBe('Shipped it');
     expect(screen.getByText(/to say/)).toBeTruthy();
-    expect(onTodosChange).toHaveBeenCalledWith(DATE, [todo('a', { content: 'Task A' })]);
+    await waitFor(() => expect(onTodosChange).toHaveBeenCalledWith(DATE, [todo('a', { content: 'Task A' })]));
   });
 
   it('saves edits by button and by Ctrl/Cmd+S', async () => {
